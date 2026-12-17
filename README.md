@@ -90,6 +90,22 @@ cargo test                 # Run all tests including integration
 ./scripts/deploy.sh --network polkadot  # Deploy to mainnet
 ```
 
+### Build and Test Command Matrix
+
+`contracts/`, `tests/`, `security-audit/` and `economic-models/` form the root Cargo workspace. Crates under `contract-extensions/` are **not** members of it, so `cargo test --workspace` does not run them.
+
+| Goal | Command (from the repository root) |
+|------|------------------------------------|
+| Test the whole workspace | `cargo test --workspace` |
+| Test one core contract | `cargo test -p propchain-lending` (use the `name` in that crate's `Cargo.toml`) |
+| Integration tests | `cargo test -p propchain-tests` |
+| Build one contract to Wasm | `cargo contract build --release --manifest-path contracts/lib/Cargo.toml` |
+| Test one extension contract | `cargo test --manifest-path contract-extensions/contracts/<name>/Cargo.toml` |
+| Build one extension to Wasm | `cargo contract build --release --manifest-path contract-extensions/contracts/<name>/Cargo.toml` |
+| Test an extension test crate or tool | `cargo test --manifest-path contract-extensions/<tests or tools>/<name>/Cargo.toml` |
+
+An extension command only works when that crate's `Cargo.toml` declares its own `[workspace]`; otherwise Cargo reports that the package "believes it's in a workspace when it's not". See the [extensions catalog](contract-extensions/README.md). The toolchain is pinned to nightly by `rust-toolchain.toml`. These commands were derived from the manifests and have not all been run.
+
 ### Testing Suite
 
 ```bash
@@ -98,7 +114,9 @@ cargo test                 # Run all tests including integration
 ./scripts/e2e-test.sh                  # Run E2E tests
 
 # Load Testing (Performance Validation)
-./scripts/load_test.sh                 # Run full load test suite
+./scripts/load_test.sh full            # Run full load test suite (no argument shows help)
+bash scripts/load_test.test.sh         # Smoke-test the load test entrypoints (no compile)
+bash scripts/test.test.sh              # Smoke-test scripts/test.sh (no compile)
 cargo test --package propchain-tests load_test_concurrent_registration_light --release  # Quick validation
 cargo test --package propchain-tests stress_test_mass_registration --release  # Stress test
 ```

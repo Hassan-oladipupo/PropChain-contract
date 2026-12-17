@@ -4103,9 +4103,13 @@ mod bridge {
 
     #[cfg(test)]
     include!("tests.rs");
+
+    #[cfg(test)]
+    include!("coverage_tests.rs");
 }
 
 pub mod audit_log_bounded;
 pub mod rate_limit_config;
 pub mod validator_bitmap_fix;
 pub mod validator_staking;
+pub mod bridge_history_pagination;
